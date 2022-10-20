@@ -195,5 +195,21 @@ class MusicDatabase(object):
             conn.commit()
         return True
 
+    def set_current_index(self, index):
+        with sq.connect(self.db_file) as conn:
+            cur = conn.cursor()
+            update = 'UPDATE current_index SET current_index = ? WHERE rowid = 1'
+            cur.execute(update, (index, ))
+            conn.commit()
+        return True
+
+    def set_playlist_name(self, playlist_id, playlist_name):
+        with sq.connect(self.db_file) as conn:
+            cur = conn.cursor()
+            update = "UPDATE plalylist SET name = ? WHERE rowid = ?"
+            cur.execute(update, (playlist_name, playlist_id))
+            conn.commit()
+        return True
+
     def close_connection(self):
         self.conn.close()

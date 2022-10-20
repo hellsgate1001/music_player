@@ -1,9 +1,11 @@
 import argparse
+import logging
 import os
 import sqlite3 as sq
 
 from mutagen.easyid3 import EasyID3
 from mutagen.flac import FLAC
+from mutagen.id3._util import ID3NoHeaderError
 
 from util import get_files_of_type, KEYS
 
@@ -26,8 +28,11 @@ def create_connection(db_file):
 
 def insert_mp3s(mp3_paths, cur, conn):
     for mp3_path in mp3_paths:
-        mp3 = EasyID3(mp3_path)
-        insert_values(mp3, mp3_path, cur)
+        try:
+            mp3 = EasyID3(mp3_path)
+            insert_values(mp3, mp3_path, cur)
+        except ID3NoHeaderError as e:
+            logging.error('No ID3 for %s', mp3_path)
     conn.commit()
 
 
@@ -47,6 +52,9 @@ def insert_values(music_obj, file_path, cur):
         track_number = int(tracknum[:tracknum.index('/')])
         music_obj['tracknumber'] = '{}'.format(track_number)
         music_obj.save()
+    except KeyError:
+        logging.error("Can't get track number for %s', file_path")
+        track_number = 0
     try:
         file_values = [
             music_obj['artist'][0],
@@ -55,7 +63,7 @@ def insert_values(music_obj, file_path, cur):
             track_number,
             file_path
         ]
-        insert = '''INSERT INTO music
+        insert = '''INSERT OR IGNORE INTO music
         (artist, album, title, track_number, path)
         VALUES
         (?, ?, ?, ?, ?)'''
@@ -70,11 +78,16 @@ def insert_values(music_obj, file_path, cur):
         )
     except sq.IntegrityError as e:
         import pdb;pdb.set_trace()
-    except Exception as e:
-        print(
-            'Error inserting {}'.format(file_path)
+    except KeyError as e:
+        logging.error(
+            'Error inserting %s', file_path
         )
-        print('Error: {}'.format(e))
+        logging.error('Error: %s', e)
+    except Exception as e:
+        logging.error(
+            'Error inserting %s', file_path
+        )
+        logging.error('Error: %s', e)
         raise e
 
 
@@ -102,6 +115,7 @@ def main(path):
 
 
 if __name__ == '__main__':
+    logging.basicConfig(filename='populate_database.log')
     parser = argparse.ArgumentParser()
     parser.add_argument('-p', help='Path to glob for .mp3 and .flac files', dest='path')
     args = parser.parse_args()
