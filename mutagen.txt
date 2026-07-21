@@ -1,0 +1,28 @@
+from mutagen import ID3
+from mutagen.id3 import ID3
+p1  = '/disks/transcend/Media/Music/Library/Slipknot/Vol. 3  The Subliminal Verses/06 - Circle.mp3'
+p2 = '/disks/transcend/Media/Music/Library/Slipknot/Slipknot - We Are Not Your Kind (2019) [CD FLAC]/12. My Pain.flac'
+a1 = ID3(p1)
+a2 = ID3(p2)
+import mutagen
+dir(mutagen)
+from mutagen.flac import FLAC
+a2 = FLAC(p2)
+dir(a1)
+type(a1)
+a2.tags
+from mutagen.flac import StreamInfo
+s2 = StreamInfo(p2)
+a2.info
+dir(a2.info)
+a2.info.length
+a2.info.sample_rate
+a2.info.bitrate
+408.24 / 60
+import datetime
+datetime.timedelta(seconds=a2.info.length)
+str(datetime.timedelta(seconds=a2.info.length))
+%notebook -e mutagen.ipynb
+%history
+%history -e mutagen.txt
+%history -f mutagen.txt

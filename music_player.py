@@ -1,6 +1,6 @@
+import json
 import eventlet
 eventlet.monkey_patch()
-import json
 import time
 import os
 from pathlib import Path
@@ -15,7 +15,7 @@ from player import Player
 
 app = Flask(__name__)
 CORS(app)
-socketio = SocketIO(app, cors_allowed_origins="*")
+socketio = SocketIO(app, cors_allowed_origins="*", logger=True, engineio_logger=True)
 mdb = MusicDatabase(os.path.join(os.getcwd(), 'music.sqlite3'))
 current_playlist = mdb.get_playlist_tracks()
 player = Player([track[4] for track in current_playlist])
@@ -78,6 +78,7 @@ def get_playlist():
 
 @app.route('/artist/<artist>/<album>')
 def get_tracks_for_album(artist, album):
+    print(f'Getting songs for {album} by {artist}')
     tracks = mdb.get_tracks_for_album(artist, album)
     return json.dumps([track[:4] for track in tracks])
 
@@ -117,6 +118,7 @@ def play_album(artist, album):
 def play_from_list(index):
     global worker
     player.play_selected_item(int(index))
+    mdb.set_current_index(int(index))
     if worker is None:
         worker = Worker(socketio)
         socketio.start_background_task(target=worker.do_work)
@@ -142,12 +144,31 @@ def resume():
 
 @app.route('/re-order-list', methods=['POST'])
 def re_order_list():
-    new_list = request.get_json()
+    post_data = request.get_json()
+    new_list = post_data['playlist']
     track_ids = [track[5] for track in new_list]
     mdb.clear_playlist()
     mdb.add_multiple_to_current_playlist(track_ids)
     playlist_tracks = mdb.get_playlist_tracks()
+    if int(post_data['start']) == player.current_index:
+        # The currently playing track has been moved in the list, update the index
+        player.current_index = int(post_data['end'])
+        mdb.set_current_index(int(post_data['end']))
     return json.dumps(playlist_tracks)
+
+
+@app.route('/save-playlist/<playlist_name>')
+def save_playlist(playlist_name):
+    mdb.set_playlist_name(player.current_index, playlist_name)
+    return ('', 204)
+
+
+@app.route('/set-current-track/<index>')
+def set_current_track(index):
+    player.current_index = int(index)
+    mdb.set_current_index(int(index))
+    print('Current Track (setting): {}'.format(player.current_index))
+    return ('', 204)
 
 
 @app.route('/stop')
@@ -161,12 +182,15 @@ def stop():
 
 @app.route('/get-currently-playing')
 def get_currently_playing():
+    print('Current Track (getting): {}'.format(player.current_index))
+    player.current_index = mdb.get_current_index()[0]
     return json.dumps({'current_track_index': player.current_index})
 
 
 @app.route('/get-player-info')
 def get_player_info():
     return json.dumps(player.get_info())
+
 
 @app.route('/create-image/<artist>/<album>')
 def create_image(artist, album):

@@ -1,8 +1,8 @@
 import glob
 
+from urllib.parse import unquote
 import ffmpeg
 import vlc
-from urllib.parse import unquote
 
 # files = glob.glob('/disks/transcend/Media/Music/Library/The Wildhearts/P.H.U.Q/*.flac')
 
@@ -46,7 +46,7 @@ class Player(object):
                 print(self.current_track_info)
                 print('')
             player_info['track_time'] = self.player.get_time()
-            player_info['paused'] = self.paused
+        player_info['paused'] = self.paused
         player_info['current_track'] = self.current_index
         return player_info
 
@@ -68,6 +68,9 @@ class Player(object):
         )
 
     def media_playing(self, event):
+        print('media playing')
+        print(event)
+        print(dir(event))
         print('Playing: {}'.format(event.u.filename))
 
     def next(self):
@@ -106,7 +109,7 @@ class Player(object):
 
     def player_stopped(self, event):
         self.playing = -1
-        print('Stopped: {}, {}'.format(event.type, event.u))
+        print('Stopped')
 
     def previous(self):
         self.stop()

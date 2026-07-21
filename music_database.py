@@ -29,7 +29,7 @@ class MusicDatabase(object):
         print('Adding {} to playlist'.format(track_ids))
         playlist = self.get_playlist()
         try:
-            current_ids = all(playlist[1].split(',')) or []
+            current_ids = playlist[1].split(',') or []
         except AttributeError:
             current_ids = []
         current_ids.extend(track_ids)
@@ -192,6 +192,22 @@ class MusicDatabase(object):
             cur = conn.cursor()
             update = 'UPDATE playlist SET tracks = ? WHERE rowid = ?'
             cur.execute(update, (','.join(tracks), playlist[2]))
+            conn.commit()
+        return True
+
+    def set_current_index(self, index):
+        with sq.connect(self.db_file) as conn:
+            cur = conn.cursor()
+            update = 'UPDATE current_index SET current_index = ? WHERE rowid = 1'
+            cur.execute(update, (index, ))
+            conn.commit()
+        return True
+
+    def set_playlist_name(self, playlist_id, playlist_name):
+        with sq.connect(self.db_file) as conn:
+            cur = conn.cursor()
+            update = "UPDATE plalylist SET name = ? WHERE rowid = ?"
+            cur.execute(update, (playlist_name, playlist_id))
             conn.commit()
         return True
 

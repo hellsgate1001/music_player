@@ -1,0 +1,18 @@
+from mutagen.id3 import ID3
+from mutagen.flac import FLAC
+p1  = '/disks/transcend/Media/Music/Library/Slipknot/Vol. 3  The Subliminal Verses/06 - Circle.mp3'
+p2 = '/disks/transcend/Media/Music/Library/Slipknot/Slipknot - We Are Not Your Kind (2019) [CD FLAC]/12. My Pain.flac'
+a1 = ID3(p1)
+a2 = FLAC(p2)
+a1.tags
+dir(a1)
+a2.tags
+a1['TPE1']
+a1.keys()
+for k in a1.keys():
+    print('{}: {}'.format(k, a1[k]))
+for k in a1.keys():
+    print('{}: {}'.format(k, a1[k].text))
+for k in a1.keys():
+    print('{}: {}'.format(k, a1[k].text[0]))
+%history -f mp3.txt
