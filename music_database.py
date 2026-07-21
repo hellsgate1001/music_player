@@ -29,7 +29,7 @@ class MusicDatabase(object):
         print('Adding {} to playlist'.format(track_ids))
         playlist = self.get_playlist()
         try:
-            current_ids = all(playlist[1].split(',')) or []
+            current_ids = playlist[1].split(',') or []
         except AttributeError:
             current_ids = []
         current_ids.extend(track_ids)

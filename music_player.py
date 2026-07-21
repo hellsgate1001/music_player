@@ -1,6 +1,6 @@
+import json
 import eventlet
 eventlet.monkey_patch()
-import json
 import time
 import os
 from pathlib import Path
@@ -78,6 +78,7 @@ def get_playlist():
 
 @app.route('/artist/<artist>/<album>')
 def get_tracks_for_album(artist, album):
+    print(f'Getting songs for {album} by {artist}')
     tracks = mdb.get_tracks_for_album(artist, album)
     return json.dumps([track[:4] for track in tracks])
 

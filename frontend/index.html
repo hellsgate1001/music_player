@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Custom Music Player</title>
+    <!-- Materialize CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css" rel="stylesheet">
+    <!-- Material Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <img src="assets/logo.png" alt="Music Player Logo" id="logo">
+        <h1>Custom Music Player</h1>
+        <nav>
+            <button id="nav-browse">Browse</button>
+            <button id="nav-playlist">Playlist</button>
+            <button id="nav-nowplaying">Now Playing</button>
+        </nav>
+    </header>
+    <main>
+        <section id="browse-view" class="view"></section>
+        <section id="playlist-view" class="view" style="display:none;"></section>
+        <section id="nowplaying-view" class="view" style="display:none;"></section>
+    </main>
+    <footer>
+        <span id="status-msg"></span>
+    </footer>
+    <!-- Materialize JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/player.js"></script>
+    <script src="js/playlist.js"></script>
+    <script src="js/browse.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
